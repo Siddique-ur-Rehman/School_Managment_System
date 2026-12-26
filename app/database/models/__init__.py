@@ -65,3 +65,11 @@ class Enrollment(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
     session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
     section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"), index=True)
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (CheckConstraint("id = 1", name="single_admin"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
