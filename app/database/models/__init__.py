@@ -1,0 +1,67 @@
+from datetime import date
+
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database.base import Base
+
+
+class AcademicSession(Base):
+    __tablename__ = "academic_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(20), unique=True)
+
+
+class SchoolClass(Base):
+    __tablename__ = "classes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(30), unique=True)
+
+
+class Section(Base):
+    __tablename__ = "sections"
+    __table_args__ = (UniqueConstraint("class_id", "name"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    class_id: Mapped[int] = mapped_column(ForeignKey("classes.id"))
+    name: Mapped[str] = mapped_column(String(10))
+
+
+class Student(Base):
+    __tablename__ = "students"
+    __table_args__ = (
+        CheckConstraint("status IN ('active','withdrawn','graduated')", name="status"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    admission_no: Mapped[str] = mapped_column(String(20), unique=True)
+    name: Mapped[str] = mapped_column(String(100), index=True)
+    date_of_birth: Mapped[date]
+    gender: Mapped[str] = mapped_column(String(10))
+    address: Mapped[str | None] = mapped_column(String(250))
+    previous_school: Mapped[str | None] = mapped_column(String(150))
+    admission_date: Mapped[date]
+    photo_path: Mapped[str | None] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10), default="active")
+
+
+class Guardian(Base):
+    __tablename__ = "guardians"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(20))
+
+
+class StudentGuardian(Base):
+    __tablename__ = "student_guardians"
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), primary_key=True)
+    relation: Mapped[str] = mapped_column(String(20))
+
+
+class Enrollment(Base):
+    """One row per student per session, so class history is never overwritten."""
+    __tablename__ = "enrollments"
+    __table_args__ = (UniqueConstraint("student_id", "session_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
+    session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
+    section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"), index=True)
