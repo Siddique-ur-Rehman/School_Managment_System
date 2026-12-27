@@ -4,6 +4,8 @@ import pytest
 from PIL import Image
 
 from app.core.paths import get_paths
+from app.services.report_service import admission_form
+from app.services.student_update import update_student
 from app.database.connection import create_db_engine
 from app.database.upgrade import upgrade_database
 from app.services.student_query import search_students, set_status
@@ -51,3 +53,14 @@ def test_search_and_status(setup):
     assert search_students(engine, "%") == []
     set_status(engine, 1, "withdrawn")
     assert [s["name"] for s in search_students(engine, status="active")] == ["Sara"]
+
+def test_edit_keeps_old_photo_and_makes_pdf(setup, tmp_path):
+    engine, paths = setup
+    source = tmp_path / "a.png"
+    Image.new("RGB", (100, 100), "blue").save(source)
+    admit_student(engine, paths, DATA, source)
+    update_student(engine, paths, 1, {**DATA, "name": "Ali Raza"}, source)
+    student = search_students(engine)[0]
+    assert student["name"] == "Ali Raza"
+    assert len(list((paths.root / "uploads/students").glob("*.jpg"))) == 2
+    assert admission_form(paths, student).read_bytes().startswith(b"%PDF")
