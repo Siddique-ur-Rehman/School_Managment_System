@@ -6,7 +6,8 @@ from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 
 from app.ui.fees.fees_page import FeesPage
-from app.ui.settings_page import SettingsPage
+from app.ui.fees.invoices_tab import InvoicesTab
+from app.ui.settings_tabs import SettingsTabs
 from app.ui.students.students_page import StudentsPage
 from app.ui.teachers.teachers_page import TeachersPage
 
@@ -27,10 +28,11 @@ class MainWindow(QMainWindow):
         # Add a module here when it is built; the others stay greyed out.
         pages = {"Dashboard": DashboardPage(engine),
                  "Student Management": StudentsPage(engine),
-                 "Settings & Backup": SettingsPage(engine),
+                 "Settings & Backup": SettingsTabs(engine),
                  "Classes & Sections": AcademicsPage(engine),
                  "Teacher Management": TeachersPage(engine),
-                 "Fee Management": FeesPage(engine),}
+                 "Fee Management": FeesPage(engine)}
+        pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()

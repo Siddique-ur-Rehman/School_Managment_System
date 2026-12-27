@@ -140,3 +140,30 @@ class FeeConcession(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
     amount_paisa: Mapped[int]
     reason: Mapped[str] = mapped_column(String(150))
+
+class SchoolSettings(Base):
+    __tablename__ = "school_settings"
+    __table_args__ = (CheckConstraint("id = 1", name="single_row"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    address: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str] = mapped_column(String(50))
+
+
+class FeeInvoice(Base):
+    __tablename__ = "fee_invoices"
+    __table_args__ = (UniqueConstraint("enrollment_id", "period"),
+                      CheckConstraint("total_paisa >= 0", name="total"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
+    period: Mapped[str] = mapped_column(String(7))  # YYYY-MM
+    due_date: Mapped[date]
+    total_paisa: Mapped[int]
+
+
+class FeeInvoiceItem(Base):
+    __tablename__ = "fee_invoice_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("fee_invoices.id"), index=True)
+    description: Mapped[str] = mapped_column(String(50))
+    amount_paisa: Mapped[int]
