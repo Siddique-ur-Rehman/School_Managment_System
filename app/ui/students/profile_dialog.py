@@ -1,12 +1,14 @@
 import logging
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QDesktopServices, QPixmap
+from app.services import report_service, student_query
+from app.ui.students.edit_dialog import EditDialog
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton)
 
 from app.core.paths import get_paths
-from app.services import student_query
+
 
 
 class ProfileDialog(QDialog):
@@ -48,7 +50,25 @@ class ProfileDialog(QDialog):
         save = QPushButton("Save status")
         save.clicked.connect(self.save_status)
         form.addRow(save)
+        for text, action in (("Edit details", self.edit), ("Admission form (PDF)", self.print_form)):
+            button = QPushButton(text)
+            button.clicked.connect(action)
+            form.addRow(button)
         layout.addLayout(form)
+
+    def edit(self):
+        if EditDialog(self.engine, self.student, self).exec():
+            self.accept()
+
+    def print_form(self):
+        try:
+            path = report_service.admission_form(get_paths(), self.student)
+        except Exception:
+            logging.exception("Admission form failed")
+            QMessageBox.critical(self, "Error", "Could not create the PDF. Close it if it is open.")
+            return
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.information(self, "Saved", f"PDF saved to:\n{path}")
 
     def save_status(self):
         new = self.status.currentText()
