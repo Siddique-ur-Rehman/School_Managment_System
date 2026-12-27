@@ -6,6 +6,7 @@ from PIL import Image
 from app.core.paths import get_paths
 from app.database.connection import create_db_engine
 from app.database.upgrade import upgrade_database
+from app.services.student_query import search_students, set_status
 from app.services.student_service import admit_student
 
 DATA = {"name": "Ali Khan", "guardian_name": "Ahmed Khan", "relation": "Father",
@@ -41,3 +42,12 @@ def test_bad_photo_saves_nothing(setup, tmp_path):
     with pytest.raises(ValueError):
         admit_student(engine, paths, DATA, bad)
     assert admit_student(engine, paths, DATA) == "STU-0001"
+
+def test_search_and_status(setup):
+    engine, paths = setup
+    admit_student(engine, paths, DATA)
+    admit_student(engine, paths, {**DATA, "name": "Sara", "guardian_name": "Bilal"})
+    assert [s["name"] for s in search_students(engine, "sara")] == ["Sara"]
+    assert search_students(engine, "%") == []
+    set_status(engine, 1, "withdrawn")
+    assert [s["name"] for s in search_students(engine, status="active")] == ["Sara"]
