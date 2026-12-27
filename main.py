@@ -1,5 +1,6 @@
 import logging
 import sys
+from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -9,6 +10,9 @@ from app.database.connection import create_db_engine
 from app.database.upgrade import upgrade_database
 from app.services.backup_service import daily_backup
 from app.ui.login_dialog import LoginDialog
+from app.ui.main_window import MainWindow
+
+THEME = Path(__file__).parent / "assets/styles/theme.qss"
 
 
 def main() -> int:
@@ -17,9 +21,9 @@ def main() -> int:
     try:
         paths.ensure()
         setup_logging(paths.log_file)
-        engine = create_db_engine(paths.database_file)
         upgrade_database(paths)
-        dialog = LoginDialog(engine)
+        engine = create_db_engine(paths.database_file)
+        app.setStyleSheet(THEME.read_text(encoding="utf-8"))
     except Exception as error:
         logging.exception("Startup failed")
         QMessageBox.critical(None, "Could not start", f"{error}\n\nData folder: {paths.root}")
@@ -29,9 +33,14 @@ def main() -> int:
     except Exception:
         logging.exception("Daily backup failed")
         QMessageBox.warning(None, "Backup failed", "Today's backup failed. See the log file.")
-    if dialog.exec():
+    while LoginDialog(engine).exec():
         logging.info("Administrator logged in")
-        QMessageBox.information(None, "School Management", "Login successful.")
+        window = MainWindow(engine)
+        window.show()
+        app.exec()
+        if not window.logged_out:
+            break
+        logging.info("Administrator logged out")
     engine.dispose()
     return 0
 
