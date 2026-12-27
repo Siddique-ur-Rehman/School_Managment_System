@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
@@ -89,3 +89,31 @@ class Teacher(Base):
     joining_date: Mapped[date]
     salary_paisa: Mapped[int] = mapped_column(default=0)
     status: Mapped[str] = mapped_column(String(10), default="active")
+
+class Subject(Base):
+    __tablename__ = "subjects"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True)
+
+
+class ClassSubject(Base):
+    __tablename__ = "class_subjects"
+    __table_args__ = (UniqueConstraint("class_id", "subject_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    class_id: Mapped[int] = mapped_column(ForeignKey("classes.id"))
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"))
+
+
+class TeacherAssignment(Base):
+    """subject_id empty means class teacher. Kept separately for every session."""
+    __tablename__ = "teacher_assignments"
+    __table_args__ = (
+        UniqueConstraint("session_id", "section_id", "subject_id"),
+        Index("uq_class_teacher", "session_id", "section_id", unique=True,
+              sqlite_where=text("subject_id IS NULL")),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
+    section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"))
+    subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id"))
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
