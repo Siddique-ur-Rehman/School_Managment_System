@@ -8,6 +8,7 @@ from app.ui.dashboard_page import DashboardPage
 
 from app.ui.settings_page import SettingsPage
 from app.ui.students.students_page import StudentsPage
+from app.ui.teachers.teachers_page import TeachersPage
 
 MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
            "Fee Management", "Attendance", "Examination Management", "Date Sheets",
@@ -27,7 +28,8 @@ class MainWindow(QMainWindow):
         pages = {"Dashboard": DashboardPage(engine),
                  "Student Management": StudentsPage(engine),
                  "Settings & Backup": SettingsPage(engine),
-                 "Classes & Sections": ClassesPage(engine)}
+                 "Classes & Sections": ClassesPage(engine),
+                 "Teacher Management": TeachersPage(engine),}
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
