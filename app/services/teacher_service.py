@@ -1,22 +1,12 @@
 import re
 from datetime import date
-from decimal import Decimal, InvalidOperation
+
 
 from sqlalchemy import select
 
 from app.database.connection import session_scope
 from app.database.models import Teacher
-
-
-def to_paisa(text: str) -> int:
-    """'25,000.50' -> 2500050. Decimal keeps money exact."""
-    try:
-        amount = Decimal(text.replace(",", "").strip() or "0")
-        if not 0 <= amount <= 10_000_000 or amount != amount.quantize(Decimal("0.01")):
-            raise ValueError
-    except (InvalidOperation, ValueError):
-        raise ValueError("Enter a valid salary.") from None
-    return int(amount * 100)
+from app.utils.money import to_paisa
 
 
 def save_teacher(engine, data: dict, teacher_id: int | None = None) -> str:

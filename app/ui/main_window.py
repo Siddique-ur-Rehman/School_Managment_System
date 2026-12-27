@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
 from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 
-
+from app.ui.fees.fees_page import FeesPage
 from app.ui.settings_page import SettingsPage
 from app.ui.students.students_page import StudentsPage
 from app.ui.teachers.teachers_page import TeachersPage
@@ -29,7 +29,8 @@ class MainWindow(QMainWindow):
                  "Student Management": StudentsPage(engine),
                  "Settings & Backup": SettingsPage(engine),
                  "Classes & Sections": AcademicsPage(engine),
-                 "Teacher Management": TeachersPage(engine)}
+                 "Teacher Management": TeachersPage(engine),
+                 "Fee Management": FeesPage(engine),}
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
