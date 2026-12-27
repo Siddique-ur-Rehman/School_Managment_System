@@ -1,0 +1,66 @@
+import logging
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
+                               QMessageBox, QPushButton)
+
+from app.core.paths import get_paths
+from app.services import student_query
+
+
+class ProfileDialog(QDialog):
+    def __init__(self, engine, student: dict, parent=None):
+        super().__init__(parent)
+        self.engine, self.student = engine, student
+        self.setWindowTitle(f"Student Profile - {student['admission_no']}")
+        layout = QHBoxLayout(self)
+
+        photo = QLabel("No photo")
+        photo.setObjectName("photo")
+        photo.setFixedSize(180, 240)
+        photo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if student["photo_path"]:
+            pixmap = QPixmap(str(get_paths().root / student["photo_path"]))
+            if pixmap.isNull():
+                photo.setText("Photo file missing")
+            else:
+                photo.setPixmap(pixmap.scaled(photo.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                                              Qt.TransformationMode.SmoothTransformation))
+        layout.addWidget(photo)
+
+        form = QFormLayout()
+        for label, key in (("Name", "name"), ("Gender", "gender"),
+                           ("Date of birth", "date_of_birth"), ("Guardian", "guardian_name"),
+                           ("Relation", "relation"), ("Phone", "phone"), ("Address", "address"),
+                           ("Previous school", "previous_school"),
+                           ("Admission date", "admission_date")):
+            value = student[key]
+            if hasattr(value, "strftime"):
+                value = value.strftime("%d-%m-%Y")
+            text = QLabel(value or "-")
+            text.setTextFormat(Qt.TextFormat.PlainText)
+            form.addRow(f"{label}:", text)
+        self.status = QComboBox()
+        self.status.addItems(student_query.STATUSES)
+        self.status.setCurrentText(student["status"])
+        form.addRow("Status:", self.status)
+        save = QPushButton("Save status")
+        save.clicked.connect(self.save_status)
+        form.addRow(save)
+        layout.addLayout(form)
+
+    def save_status(self):
+        new = self.status.currentText()
+        if new == self.student["status"]:
+            return
+        answer = QMessageBox.question(self, "Confirm", f"Change status to {new}?")
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            student_query.set_status(self.engine, self.student["id"], new)
+        except Exception:
+            logging.exception("Status change failed")
+            QMessageBox.critical(self, "Error", "Could not save. See the log file.")
+            return
+        self.accept()

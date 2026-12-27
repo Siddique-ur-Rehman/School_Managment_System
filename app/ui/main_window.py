@@ -4,8 +4,9 @@ from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QVBoxLayout, QWidget)
 from app.ui.dashboard_page import DashboardPage
 
+
 from app.ui.settings_page import SettingsPage
-from app.ui.students.admission_page import AdmissionPage
+from app.ui.students.students_page import StudentsPage
 
 MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
            "Fee Management", "Attendance", "Examination Management", "Date Sheets",
@@ -23,7 +24,7 @@ class MainWindow(QMainWindow):
         
         # Add a module here when it is built; the others stay greyed out.
         pages = {"Dashboard": DashboardPage(engine),
-                 "Student Management": AdmissionPage(engine),
+                 "Student Management": StudentsPage(engine),
                  "Settings & Backup": SettingsPage(engine)}
 
         self.stack = QStackedWidget()
@@ -63,3 +64,4 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(self, "Logout", "Do you want to logout?") == QMessageBox.StandardButton.Yes:
             self.logged_out = True
             self.close()
+    
