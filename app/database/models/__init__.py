@@ -73,3 +73,19 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True)
     password_hash: Mapped[str] = mapped_column(String(200))
+
+class Teacher(Base):
+    __tablename__ = "teachers"
+    __table_args__ = (
+        CheckConstraint("status IN ('active','left')", name="status"),
+        CheckConstraint("salary_paisa >= 0", name="salary"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    teacher_no: Mapped[str] = mapped_column(String(20), unique=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(20))
+    address: Mapped[str | None] = mapped_column(String(250))
+    qualification: Mapped[str | None] = mapped_column(String(150))
+    joining_date: Mapped[date]
+    salary_paisa: Mapped[int] = mapped_column(default=0)
+    status: Mapped[str] = mapped_column(String(10), default="active")
