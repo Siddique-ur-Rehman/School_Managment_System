@@ -7,3 +7,7 @@ QListWidget#sidebar::item:disabled { color: #9ca3af; }
 QLineEdit { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; }
 QPushButton { background: #2563eb; color: white; border: none; border-radius: 6px; padding: 8px 16px; }
 QPushButton:hover { background: #1d4ed8; }
+QFrame#card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; }
+QFrame#card QLabel { background: transparent; }
+QLabel#cardValue { font-size: 28px; font-weight: 600; color: #2563eb; }
+QTableWidget { background: white; border: 1px solid #e5e7eb; }
