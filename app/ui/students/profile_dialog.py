@@ -2,7 +2,7 @@ import logging
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
-from app.services import report_service, student_query
+from app.services import report_service, student_query,promotion_service
 from app.ui.students.edit_dialog import EditDialog
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton)
@@ -44,6 +44,8 @@ class ProfileDialog(QDialog):
             text.setTextFormat(Qt.TextFormat.PlainText)
             form.addRow(f"{label}:", text)
         self.status = QComboBox()
+        past = promotion_service.history(engine, student["id"])
+        form.addRow("Class history:", QLabel("\n".join(past) or "-"))
         self.status.addItems(student_query.STATUSES)
         self.status.setCurrentText(student["status"])
         form.addRow("Status:", self.status)
