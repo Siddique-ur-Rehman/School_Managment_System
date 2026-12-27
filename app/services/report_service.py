@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from app.services.pdf_header import draw_header
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas
@@ -12,16 +12,15 @@ ROWS = (("Admission No", "admission_no"), ("Student name", "name"), ("Gender", "
         ("Previous school", "previous_school"), ("Admission date", "admission_date"))
 
 
-def admission_form(paths: AppPaths, student: dict) -> Path:
+def admission_form(paths: AppPaths, student: dict, school: dict | None = None) -> Path:
     target = paths.root / "documents/admission_forms" / f"{student['admission_no']}.pdf"
     width, height = A4
     pdf = canvas.Canvas(str(target), pagesize=A4)
-    pdf.setFont("Helvetica-Bold", 18)
-    pdf.drawCentredString(width / 2, height - 60, "Student Admission Form")
+    draw_header(pdf, paths, school or {}, "Student Admission Form", width, height)
     photo = paths.root / student["photo_path"] if student["photo_path"] else None
     if photo and photo.is_file():
-        pdf.drawImage(str(photo), width - 150, height - 200, 100, 120, preserveAspectRatio=True)
-    y = height - 230
+        pdf.drawImage(str(photo), width - 150, height - 240, 100, 120, preserveAspectRatio=True)
+    y = height - 260
     for label, key in ROWS:
         value = student[key]
         if hasattr(value, "strftime"):

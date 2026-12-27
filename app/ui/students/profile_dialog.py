@@ -2,7 +2,7 @@ import logging
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
-from app.services import report_service, student_query,promotion_service
+from app.services import report_service, student_query,promotion_service,school_service
 from app.ui.students.edit_dialog import EditDialog
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton)
@@ -64,7 +64,8 @@ class ProfileDialog(QDialog):
 
     def print_form(self):
         try:
-            path = report_service.admission_form(get_paths(), self.student)
+            path = report_service.admission_form(
+            get_paths(), self.student, school_service.get_school(self.engine))
         except Exception:
             logging.exception("Admission form failed")
             QMessageBox.critical(self, "Error", "Could not create the PDF. Close it if it is open.")
