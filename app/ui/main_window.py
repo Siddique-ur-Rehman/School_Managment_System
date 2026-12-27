@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
 from app.ui.dashboard_page import DashboardPage
 
 from app.ui.settings_page import SettingsPage
+from app.ui.students.admission_page import AdmissionPage
 
 MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
            "Fee Management", "Attendance", "Examination Management", "Date Sheets",
@@ -21,7 +22,9 @@ class MainWindow(QMainWindow):
 
         
         # Add a module here when it is built; the others stay greyed out.
-        pages = {"Dashboard": DashboardPage(engine), "Settings & Backup": SettingsPage(engine)}
+        pages = {"Dashboard": DashboardPage(engine),
+                 "Student Management": AdmissionPage(engine),
+                 "Settings & Backup": SettingsPage(engine)}
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()

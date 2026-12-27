@@ -1,0 +1,43 @@
+from datetime import date
+
+import pytest
+from PIL import Image
+
+from app.core.paths import get_paths
+from app.database.connection import create_db_engine
+from app.database.upgrade import upgrade_database
+from app.services.student_service import admit_student
+
+DATA = {"name": "Ali Khan", "guardian_name": "Ahmed Khan", "relation": "Father",
+        "gender": "Male", "phone": "0300-1234567", "address": "", "previous_school": "",
+        "date_of_birth": date(2018, 1, 1), "admission_date": date(2026, 4, 1)}
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    monkeypatch.setenv("SCHOOL_DATA_DIR", str(tmp_path))
+    paths = get_paths()
+    paths.ensure()
+    upgrade_database(paths)
+    engine = create_db_engine(paths.database_file)
+    yield engine, paths
+    engine.dispose()
+
+
+def test_admission_saves_resized_photo(setup, tmp_path):
+    engine, paths = setup
+    source = tmp_path / "large.png"
+    Image.new("RGB", (2000, 3000), "blue").save(source)
+    assert admit_student(engine, paths, DATA, source) == "STU-0001"
+    with Image.open(paths.root / "uploads/students/STU-0001.jpg") as saved:
+        assert saved.height <= 800 and saved.format == "JPEG"
+    assert admit_student(engine, paths, DATA) == "STU-0002"
+
+
+def test_bad_photo_saves_nothing(setup, tmp_path):
+    engine, paths = setup
+    bad = tmp_path / "bad.jpg"
+    bad.write_text("not an image")
+    with pytest.raises(ValueError):
+        admit_student(engine, paths, DATA, bad)
+    assert admit_student(engine, paths, DATA) == "STU-0001"
