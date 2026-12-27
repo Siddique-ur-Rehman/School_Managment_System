@@ -20,6 +20,7 @@ class DashboardPage(QWidget):
         self.cards = {}
         for key, text in (("total_students", "Total Students"),
                           ("active_students", "Active Students"),
+                         ("total_teachers", "Active Teachers"),
                           ("total_classes", "Total Classes")):
             self.cards[key] = StatCard(text)
             row.addWidget(self.cards[key])
