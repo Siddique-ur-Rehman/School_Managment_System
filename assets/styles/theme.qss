@@ -13,3 +13,4 @@ QLabel#cardValue { font-size: 28px; font-weight: 600; color: #2563eb; }
 QTableWidget { background: white; border: 1px solid #e5e7eb; }
 QLabel#photo { background: white; border: 1px dashed #cbd5e1; }
 QComboBox, QDateEdit { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px; }
+QDateEdit, QComboBox { min-height: 24px; min-width: 150px; }
