@@ -16,7 +16,7 @@ def fee_receipt(paths: AppPaths, data: dict, school: dict) -> Path:
     draw_header(pdf, paths, school, "Fee Receipt", width, height)
     rows = (("Receipt No", number), ("Date", data["date"].strftime("%d-%m-%Y")),
             ("Student", data["name"]), ("Admission No", data["admission_no"]),
-            ("Fee month", data["period"]), ("Invoice total", rupees(data["total"])),
+            ("Fee for", data["period"]), ("Invoice total", rupees(data["total"])),
             ("Paid now", rupees(data["paid"])), ("Balance", rupees(data["balance"])))
     pdf.setFont("Helvetica", 12)
     for index, (label, value) in enumerate(rows):
@@ -25,5 +25,8 @@ def fee_receipt(paths: AppPaths, data: dict, school: dict) -> Path:
         pdf.drawString(220, y, value)
     pdf.line(width - 220, height - 370, width - 60, height - 370)
     pdf.drawString(width - 220, height - 386, "Received by")
+    if data.get("cancelled"):
+        pdf.setFont("Helvetica-Bold", 20)
+        pdf.drawString(60, height - 390, "CANCELLED")
     pdf.save()
     return target

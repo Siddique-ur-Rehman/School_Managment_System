@@ -2,7 +2,7 @@ import logging
 
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QVBoxLayout,QWidget
 
 from app.core.paths import get_paths
 from app.services import student_update
@@ -15,6 +15,9 @@ class EditForm(AdmissionPage):
     def __init__(self, engine, student, dialog):
         super().__init__(engine)
         self.student, self.dialog, self.removed = student, dialog, False
+        form = self.layout().itemAt(0).layout()
+        for box in (self.session_box, self.section_box):
+            form.setRowVisible(box, False)
         self.findChild(QLabel, "title").setText(f"Edit {student['admission_no']}")
         for key in ("name", "guardian_name", "phone", "address", "previous_school"):
             getattr(self, key).setText(student[key] or "")
@@ -51,6 +54,8 @@ class EditForm(AdmissionPage):
             QMessageBox.critical(self, "Error", "Could not save. See the log file.")
             return
         self.dialog.accept()
+    def showEvent(self, event):
+        QWidget.showEvent(self, event)  # no class choice while editing
 
 
 class EditDialog(QDialog):

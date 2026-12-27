@@ -4,7 +4,7 @@ import uuid
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QVBoxLayout, QWidget)
+                               QPushButton, QVBoxLayout, QWidget,QInputDialog)
 
 from app.core.paths import get_paths
 from app.services import class_service, payment_service, receipt_service, school_service
@@ -27,6 +27,10 @@ class PaymentsTab(QWidget):
         for widget in (self.session_box, QLabel("Pending fees"), self.due, self.amount, button,
                        QLabel("Payments (double-click to open receipt)"), self.history):
             layout.addWidget(widget)
+        self.history.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        cancel = QPushButton("Cancel selected payment")
+        cancel.clicked.connect(self.cancel)
+        layout.addWidget(cancel)
         self.session_box.currentIndexChanged.connect(self.show_rows)
         self.history.cellDoubleClicked.connect(
             lambda row, _: self.open_receipt(self.paid[row][0]))
@@ -43,8 +47,11 @@ class PaymentsTab(QWidget):
         self.token = str(uuid.uuid4())
         fill_table(self.due, [(name, month, rupees(total), rupees(balance))
                               for _, name, month, total, balance in self.pending])
-        fill_table(self.history, [(f"RCP-{i:05d}", name, day.strftime("%d-%m-%Y"), rupees(paid))
-                                  for i, name, day, paid in self.paid])
+        fill_table(self.history, [
+            (f"RCP-{i:05d}", name, day.strftime("%d-%m-%Y"),
+             "CANCELLED" if reason else rupees(paid))
+            for i, name, day, paid, reason in self.paid])
+        self.history.setCurrentCell(-1, -1)
         self.due.clearSelection()
         self.due.setCurrentCell(-1, -1)
 
@@ -64,6 +71,17 @@ class PaymentsTab(QWidget):
             self.amount.clear()
             self.show_rows()
             self.open_receipt(saved[0])
+
+    def cancel(self):
+        row = self.history.currentRow()
+        if row < 0:
+            QMessageBox.warning(self, "Please check", "Select a payment.")
+            return
+        payment_id = self.paid[row][0]
+        reason, ok = QInputDialog.getText(self, "Cancel payment", "Reason:")
+        if ok and try_save(self, lambda: payment_service.cancel_payment(
+                self.engine, payment_id, reason)):
+            self.show_rows()
 
     def open_receipt(self, payment_id):
         try:

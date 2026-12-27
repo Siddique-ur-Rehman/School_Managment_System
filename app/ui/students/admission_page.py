@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QComboBox, QDateEdit, QFileDialog, QFormLayout, Q
                                QWidget)
 
 from app.core.paths import get_paths
-from app.services import student_service
+from app.services import student_service,class_service
 from app.services.image_service import prepare_photo
 
 
@@ -40,6 +40,9 @@ class AdmissionPage(QWidget):
                              ("Previous school", self.previous_school),
                              ("Admission date *", self.admission_date)):
             form.addRow(label, field)
+        self.session_box, self.section_box = QComboBox(), QComboBox()
+        form.addRow("Session", self.session_box)
+        form.addRow("Class - Section", self.section_box)
         save = QPushButton("Save admission")
         save.clicked.connect(self.save)
         form.addRow(save)
@@ -58,7 +61,14 @@ class AdmissionPage(QWidget):
         side.addStretch()
         layout.addLayout(side, 1)
         self.clear()
-
+    def showEvent(self, event):
+        super().showEvent(event)
+        for box, items in ((self.session_box, class_service.sessions(self.engine)),
+                           (self.section_box, class_service.sections(self.engine))):
+            box.clear()
+            box.addItem("Assign later", None)
+            for item_id, text in items:
+                box.addItem(text, item_id)
     def choose_photo(self):
         path, _ = QFileDialog.getOpenFileName(self, "Student photo", "", "Images (*.jpg *.jpeg *.png)")
         if not path:
@@ -91,6 +101,10 @@ class AdmissionPage(QWidget):
         data.update(gender=self.gender.currentText(), relation=self.relation.currentText(),
                     date_of_birth=self.date_of_birth.date().toPython(),
                     admission_date=self.admission_date.date().toPython())
+        session_id, section_id = self.session_box.currentData(), self.section_box.currentData()
+        if bool(session_id) != bool(section_id):
+            QMessageBox.warning(self, "Please check", "Choose both session and class, or neither.")
+            return
         try:
             number = student_service.admit_student(self.engine, get_paths(), data, self.photo)
         except ValueError as error:
@@ -100,5 +114,12 @@ class AdmissionPage(QWidget):
             logging.exception("Admission failed")
             QMessageBox.critical(self, "Error", "Could not save. See the log file.")
             return
-        QMessageBox.information(self, "Saved", f"Student admitted: {number}")
+        message = f"Student admitted: {number}"
+        if section_id:
+            try:
+                class_service.assign_by_number(self.engine, number, session_id, section_id)
+            except Exception:
+                logging.exception("Class assignment failed")
+                message += "\nClass not assigned. Use Classes & Sections."
+        QMessageBox.information(self, "Saved", message)
         self.clear()
