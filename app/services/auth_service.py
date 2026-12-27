@@ -34,3 +34,14 @@ def login(engine, username: str, password: str) -> bool:
             return hasher.verify(user.password_hash, password)
         except VerifyMismatchError:
             return False
+
+def change_password(engine, old_password: str, new_password: str) -> None:
+    if len(new_password) < 8:
+        raise ValueError("New password must be at least 8 characters.")
+    with session_scope(engine) as session:
+        user = session.get(User, 1)
+        try:
+            hasher.verify(user.password_hash, old_password)
+        except VerifyMismatchError:
+            raise ValueError("Current password is wrong.") from None
+        user.password_hash = hasher.hash(new_password)

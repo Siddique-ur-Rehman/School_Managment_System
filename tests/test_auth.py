@@ -40,3 +40,11 @@ def test_upgrade_keeps_existing_students(tmp_path, monkeypatch):
     with engine.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM students")).scalar_one() == 1
     engine.dispose()
+
+def test_change_password(engine):
+    auth_service.create_admin(engine, "admin", "secret-pass")
+    with pytest.raises(ValueError):
+        auth_service.change_password(engine, "wrong", "new-secret-pass")
+    auth_service.change_password(engine, "secret-pass", "new-secret-pass")
+    assert auth_service.login(engine, "admin", "new-secret-pass")
+    assert not auth_service.login(engine, "admin", "secret-pass")

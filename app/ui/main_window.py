@@ -1,0 +1,63 @@
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow,
+                               QMessageBox, QPushButton, QStackedWidget,
+                               QVBoxLayout, QWidget)
+
+from app.ui.settings_page import SettingsPage
+
+MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
+           "Fee Management", "Attendance", "Examination Management", "Date Sheets",
+           "DMC / Result Cards", "Monthly Student Records", "Reports & Printing",
+           "Settings & Backup"]
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, engine):
+        super().__init__()
+        self.logged_out = False
+        self.setWindowTitle("School Management System")
+        self.resize(1100, 700)
+
+        dashboard = QLabel("Welcome to School Management System")
+        dashboard.setObjectName("title")
+        dashboard.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Add a module here when it is built; the others stay greyed out.
+        pages = {"Dashboard": dashboard, "Settings & Backup": SettingsPage(engine)}
+
+        self.stack = QStackedWidget()
+        self.sidebar = QListWidget()
+        self.sidebar.setObjectName("sidebar")
+        for name in MODULES:
+            self.sidebar.addItem(name)
+            item = self.sidebar.item(self.sidebar.count() - 1)
+            if name in pages:
+                item.setData(Qt.ItemDataRole.UserRole, self.stack.addWidget(pages[name]))
+            else:
+                item.setFlags(Qt.ItemFlag.NoItemFlags)
+                item.setToolTip("Coming in a later update")
+        self.sidebar.currentItemChanged.connect(self.show_page)
+        self.sidebar.setCurrentRow(0)
+
+        logout = QPushButton("Logout")
+        logout.clicked.connect(self.logout)
+        left = QVBoxLayout()
+        left.addWidget(self.sidebar)
+        left.addWidget(logout)
+        panel = QWidget()
+        panel.setLayout(left)
+        panel.setFixedWidth(250)
+
+        central = QWidget()
+        layout = QHBoxLayout(central)
+        layout.addWidget(panel)
+        layout.addWidget(self.stack)
+        self.setCentralWidget(central)
+
+    def show_page(self, item, _previous=None):
+        if item is not None:
+            self.stack.setCurrentIndex(item.data(Qt.ItemDataRole.UserRole))
+
+    def logout(self):
+        if QMessageBox.question(self, "Logout", "Do you want to logout?") == QMessageBox.StandardButton.Yes:
+            self.logged_out = True
+            self.close()
