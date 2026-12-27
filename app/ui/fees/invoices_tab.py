@@ -51,7 +51,11 @@ class InvoicesTab(QWidget):
             created, no_fee = invoice_service.generate_monthly(
                 self.engine, self.session_box.currentData(), self.period(),
                 self.due.date().toPython())
-            QMessageBox.information(self, "Invoices",
-                                    f"{created} created. {no_fee} students have no class fee.")
+            missing = invoice_service.unassigned_count(self.engine, self.session_box.currentData())
+            QMessageBox.information(self, "Invoices", (
+                    f"{created} invoices created.\n"
+                    f"{no_fee} students: their class has no monthly fee.\n"
+                    f"{missing} students are not in any class for this session "
+                    "(see Classes & Sections)."))
         if try_save(self, action):
             self.show_rows()

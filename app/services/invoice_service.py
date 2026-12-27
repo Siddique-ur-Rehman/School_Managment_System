@@ -53,3 +53,10 @@ def list_invoices(engine, session_id, month: str) -> list[tuple]:
                  .where(Enrollment.session_id == session_id, FeeInvoice.period == month)
                  .order_by(Student.name))
         return [tuple(row) for row in session.execute(query)]
+
+def unassigned_count(engine, session_id) -> int:
+    """Active students who have no class in this session, so get no invoice."""
+    with session_scope(engine) as session:
+        placed = select(Enrollment.student_id).where(Enrollment.session_id == session_id)
+        return len(session.scalars(select(Student.id).where(
+            Student.status == "active", Student.id.not_in(placed))).all())

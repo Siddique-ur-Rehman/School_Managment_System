@@ -150,6 +150,7 @@ class SchoolSettings(Base):
     phone: Mapped[str] = mapped_column(String(50))
 
 
+
 class FeeInvoice(Base):
     __tablename__ = "fee_invoices"
     __table_args__ = (UniqueConstraint("enrollment_id", "period"),
@@ -167,3 +168,12 @@ class FeeInvoiceItem(Base):
     invoice_id: Mapped[int] = mapped_column(ForeignKey("fee_invoices.id"), index=True)
     description: Mapped[str] = mapped_column(String(50))
     amount_paisa: Mapped[int]
+
+class FeePayment(Base):
+    __tablename__ = "fee_payments"
+    __table_args__ = (CheckConstraint("amount_paisa > 0", name="amount"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("fee_invoices.id"), index=True)
+    amount_paisa: Mapped[int]
+    paid_on: Mapped[date]
+    token: Mapped[str] = mapped_column(String(36), unique=True)  # blocks double saves
