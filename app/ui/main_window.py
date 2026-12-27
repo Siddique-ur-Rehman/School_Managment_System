@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QMessageBox, QPushButton, QStackedWidget,
                                QVBoxLayout, QWidget)
+from app.ui.classes.classes_page import ClassesPage
 from app.ui.dashboard_page import DashboardPage
 
 
@@ -25,7 +26,8 @@ class MainWindow(QMainWindow):
         # Add a module here when it is built; the others stay greyed out.
         pages = {"Dashboard": DashboardPage(engine),
                  "Student Management": StudentsPage(engine),
-                 "Settings & Backup": SettingsPage(engine)}
+                 "Settings & Backup": SettingsPage(engine),
+                 "Classes & Sections": ClassesPage(engine)}
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
