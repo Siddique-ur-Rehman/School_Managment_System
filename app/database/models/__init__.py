@@ -117,3 +117,26 @@ class TeacherAssignment(Base):
     section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"))
     subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id"))
     teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
+
+class FeeStructure(Base):
+    __tablename__ = "fee_structures"
+    __table_args__ = (
+        UniqueConstraint("session_id", "class_id", "name"),
+        CheckConstraint("fee_type IN ('monthly','admission','other')", name="fee_type"),
+        CheckConstraint("amount_paisa > 0", name="amount"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
+    class_id: Mapped[int] = mapped_column(ForeignKey("classes.id"))
+    fee_type: Mapped[str] = mapped_column(String(10))
+    name: Mapped[str] = mapped_column(String(50))
+    amount_paisa: Mapped[int]
+
+
+class FeeConcession(Base):
+    """Monthly discount for one student."""
+    __tablename__ = "fee_concessions"
+    __table_args__ = (CheckConstraint("amount_paisa >= 0", name="amount"),)
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
+    amount_paisa: Mapped[int]
+    reason: Mapped[str] = mapped_column(String(150))
