@@ -1,7 +1,8 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow,
+from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QMessageBox, QPushButton, QStackedWidget,
                                QVBoxLayout, QWidget)
+from app.ui.dashboard_page import DashboardPage
 
 from app.ui.settings_page import SettingsPage
 
@@ -18,11 +19,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("School Management System")
         self.resize(1100, 700)
 
-        dashboard = QLabel("Welcome to School Management System")
-        dashboard.setObjectName("title")
-        dashboard.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
         # Add a module here when it is built; the others stay greyed out.
-        pages = {"Dashboard": dashboard, "Settings & Backup": SettingsPage(engine)}
+        pages = {"Dashboard": DashboardPage(engine), "Settings & Backup": SettingsPage(engine)}
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
