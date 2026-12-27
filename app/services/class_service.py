@@ -85,3 +85,8 @@ def assign_student(engine, student_id: int, session_id: int, section_id: int) ->
         else:
             session.add(Enrollment(student_id=student_id, session_id=session_id,
                                    section_id=section_id))
+
+def assign_by_number(engine, admission_no: str, session_id: int, section_id: int) -> None:
+    with session_scope(engine) as session:
+        student_id = session.scalar(select(Student.id).where(Student.admission_no == admission_no))
+    assign_student(engine, student_id, session_id, section_id)

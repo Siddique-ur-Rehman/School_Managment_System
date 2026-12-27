@@ -1,5 +1,5 @@
 from datetime import date
-
+import logging
 from sqlalchemy import func, select
 
 from app.database.connection import session_scope
@@ -8,7 +8,8 @@ from app.utils.money import to_paisa
 
 
 def _paid(session, invoice_id, up_to=None) -> int:
-    query = select(func.sum(FeePayment.amount_paisa)).where(FeePayment.invoice_id == invoice_id)
+    query = select(func.sum(FeePayment.amount_paisa)).where(
+        FeePayment.invoice_id == invoice_id, FeePayment.void_reason.is_(None))
     if up_to:
         query = query.where(FeePayment.id <= up_to)
     return session.scalar(query) or 0
@@ -50,7 +51,7 @@ def payments(engine, session_id) -> list[tuple]:
         query = (_invoices(session_id).add_columns(FeePayment)
                  .join(FeePayment, FeePayment.invoice_id == FeeInvoice.id)
                  .order_by(FeePayment.id.desc()))
-        return [(p.id, s.name, p.paid_on, p.amount_paisa) for _, s, p in session.execute(query)]
+        return [(p.id, s.name, p.paid_on, p.amount_paisa, p.void_reason) for _, s, p in session.execute(query)]
 
 
 def receipt_data(engine, payment_id: int) -> dict:
@@ -61,4 +62,18 @@ def receipt_data(engine, payment_id: int) -> dict:
         return {"id": payment.id, "date": payment.paid_on, "name": student.name,
                 "admission_no": student.admission_no, "period": invoice.period,
                 "total": invoice.total_paisa, "paid": payment.amount_paisa,
-                "balance": invoice.total_paisa - _paid(session, invoice.id, payment.id)}
+                "balance": invoice.total_paisa - _paid(session, invoice.id, payment.id),
+                "cancelled": payment.void_reason}
+
+    
+def cancel_payment(engine, payment_id: int, reason: str) -> None:
+    """The payment stays in the records but no longer counts."""
+    reason = reason.strip()
+    if not reason:
+        raise ValueError("Enter the reason for cancelling.")
+    with session_scope(engine) as session:
+        payment = session.get(FeePayment, payment_id)
+        if payment.void_reason:
+            raise ValueError("This payment is already cancelled.")
+        payment.void_reason = reason
+    logging.info("Payment %s cancelled: %s", payment_id, reason)

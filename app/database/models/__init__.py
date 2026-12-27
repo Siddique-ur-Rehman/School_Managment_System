@@ -157,7 +157,7 @@ class FeeInvoice(Base):
                       CheckConstraint("total_paisa >= 0", name="total"))
     id: Mapped[int] = mapped_column(primary_key=True)
     enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
-    period: Mapped[str] = mapped_column(String(7))  # YYYY-MM
+    period: Mapped[str] = mapped_column(String(60))  # YYYY-MM or charge name
     due_date: Mapped[date]
     total_paisa: Mapped[int]
 
@@ -177,3 +177,4 @@ class FeePayment(Base):
     amount_paisa: Mapped[int]
     paid_on: Mapped[date]
     token: Mapped[str] = mapped_column(String(36), unique=True)  # blocks double saves
+    void_reason: Mapped[str | None] = mapped_column(String(150))  # set = cancelled

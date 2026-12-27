@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QVBoxLayout, QWidget)
 from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
+from app.ui.fees.charges_tab import ChargesTab
 
 from app.ui.fees.fees_page import FeesPage
 from app.ui.fees.invoices_tab import InvoicesTab
@@ -35,6 +36,7 @@ class MainWindow(QMainWindow):
                  "Fee Management": FeesPage(engine)}
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
+        pages["Fee Management"].addTab(ChargesTab(engine), "Charges & Fines")
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
