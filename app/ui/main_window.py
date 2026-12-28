@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QMessageBox, QPushButton, QStackedWidget,
                                QVBoxLayout, QWidget)
+from app.ui.attendance.attendance_page import AttendancePage
 from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 from app.ui.fees.charges_tab import ChargesTab
@@ -34,7 +35,8 @@ class MainWindow(QMainWindow):
                  "Settings & Backup": SettingsTabs(engine),
                  "Classes & Sections": AcademicsPage(engine),
                  "Teacher Management": TeachersPage(engine),
-                 "Fee Management": FeesPage(engine)}
+                 "Fee Management": FeesPage(engine),
+                 "Attendance": AttendancePage(engine)}
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
         pages["Fee Management"].addTab(ChargesTab(engine), "Charges & Fines")

@@ -21,7 +21,8 @@ class DashboardPage(QWidget):
         for key, text in (("total_students", "Total Students"),
                           ("active_students", "Active Students"),
                          ("total_teachers", "Active Teachers"),
-                          ("total_classes", "Total Classes")):
+                          ("total_classes", "Total Classes"),
+                          ("today_attendance", "Present Today")):
             self.cards[key] = StatCard(text)
             row.addWidget(self.cards[key])
         layout.addLayout(row)

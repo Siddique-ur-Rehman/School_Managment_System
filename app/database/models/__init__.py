@@ -4,6 +4,7 @@ from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstra
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
+from datetime import date, datetime
 
 
 class AcademicSession(Base):
@@ -178,3 +179,23 @@ class FeePayment(Base):
     paid_on: Mapped[date]
     token: Mapped[str] = mapped_column(String(36), unique=True)  # blocks double saves
     void_reason: Mapped[str | None] = mapped_column(String(150))  # set = cancelled
+
+
+class StudentAttendance(Base):
+    __tablename__ = "student_attendance"
+    __table_args__ = (
+        UniqueConstraint("enrollment_id", "day"),
+        CheckConstraint("status IN ('Present','Absent','Leave','Late')", name="status"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
+    day: Mapped[date] = mapped_column(index=True)
+    status: Mapped[str] = mapped_column(String(10))
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(default=datetime.now)
+    action: Mapped[str] = mapped_column(String(50))
+    details: Mapped[str] = mapped_column(String(250))
