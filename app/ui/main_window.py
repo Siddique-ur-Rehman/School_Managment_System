@@ -6,6 +6,7 @@ from app.ui.attendance.attendance_page import AttendancePage
 from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 from app.ui.examinations.exams_page import ExamsPage
+from app.ui.examinations.results_tab import ResultsTab
 from app.ui.fees.charges_tab import ChargesTab
 from app.ui.attendance.attendance_tabs import AttendanceTabs
 
@@ -47,6 +48,7 @@ class MainWindow(QMainWindow):
         pages["Fee Management"].addTab(ReportsTab(engine), "Reports")
 
         self.stack = QStackedWidget()
+        pages["Examination Management"].addTab(ResultsTab(engine), "Results")
         self.sidebar = QListWidget()
         self.sidebar.setObjectName("sidebar")
         for name in MODULES:
