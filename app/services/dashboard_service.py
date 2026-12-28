@@ -1,7 +1,8 @@
 from sqlalchemy import func, select
+from datetime import date
 
 from app.database.connection import session_scope
-from app.database.models import SchoolClass, Student,Teacher
+from app.database.models import SchoolClass, Student,Teacher,StudentAttendance
 
 
 def get_summary(engine) -> dict:
@@ -17,5 +18,11 @@ def get_summary(engine) -> dict:
             "active_students": count(select(func.count(Student.id)).where(Student.status == "active")),
             "total_classes": count(select(func.count(SchoolClass.id))),
             "total_teachers": count(select(func.count(Teacher.id)).where(Teacher.status == "active")),
+                        "today_attendance": "{} / {}".format(
+                count(select(func.count(StudentAttendance.id)).where(
+                    StudentAttendance.day == date.today(),
+                    StudentAttendance.status.in_(("Present", "Late")))),
+                count(select(func.count(StudentAttendance.id)).where(
+                    StudentAttendance.day == date.today()))),
             "recent": [tuple(row) for row in recent],
         }
