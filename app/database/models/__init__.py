@@ -211,3 +211,35 @@ class TeacherAttendance(Base):
     teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
     day: Mapped[date] = mapped_column(index=True)
     status: Mapped[str] = mapped_column(String(10))
+
+class Exam(Base):
+    __tablename__ = "exams"
+    __table_args__ = (UniqueConstraint("session_id", "name"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
+    name: Mapped[str] = mapped_column(String(60))
+    exam_type: Mapped[str] = mapped_column(String(20))
+
+
+class ExamSubject(Base):
+    """Marks are stored in hundredths, so 37.5 is 3750."""
+    __tablename__ = "exam_subjects"
+    __table_args__ = (
+        UniqueConstraint("exam_id", "class_subject_id"),
+        CheckConstraint("total > 0 AND passing >= 0 AND passing <= total", name="marks"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"))
+    class_subject_id: Mapped[int] = mapped_column(ForeignKey("class_subjects.id"))
+    total: Mapped[int]
+    passing: Mapped[int]
+
+
+class Mark(Base):
+    __tablename__ = "marks"
+    __table_args__ = (UniqueConstraint("exam_subject_id", "enrollment_id"),
+                      CheckConstraint("obtained >= 0", name="obtained"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exam_subject_id: Mapped[int] = mapped_column(ForeignKey("exam_subjects.id"))
+    enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
+    obtained: Mapped[int | None]  # empty = absent
