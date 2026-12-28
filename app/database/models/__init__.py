@@ -257,3 +257,10 @@ class GradeRule(Base):
     exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"))
     grade: Mapped[str] = mapped_column(String(5))
     min_percent: Mapped[int]
+
+
+class ResultRemark(Base):
+    __tablename__ = "result_remarks"
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"), primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
+    remark: Mapped[str] = mapped_column(String(250))

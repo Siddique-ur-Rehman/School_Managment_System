@@ -15,6 +15,7 @@ from app.ui.fees.fees_page import FeesPage
 from app.ui.fees.invoices_tab import InvoicesTab
 from app.ui.fees.payments_tab import PaymentsTab
 from app.ui.fees.reports_tab import ReportsTab
+from app.ui.results.dmc_page import DmcPage
 from app.ui.settings_tabs import SettingsTabs
 from app.ui.students.students_page import StudentsPage
 from app.ui.teachers.teachers_page import TeachersPage
@@ -43,7 +44,8 @@ class MainWindow(QMainWindow):
                  "Attendance": AttendancePage(engine),
                  "Attendance": AttendanceTabs(engine),
                  "Examination Management": ExamsPage(engine),
-                 "Date Sheets": DateSheetPage(engine)}
+                 "Date Sheets": DateSheetPage(engine),
+                 "DMC / Result Cards": DmcPage(engine)}
         
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
