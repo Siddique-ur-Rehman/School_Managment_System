@@ -9,6 +9,7 @@ from app.ui.fees.charges_tab import ChargesTab
 from app.ui.fees.fees_page import FeesPage
 from app.ui.fees.invoices_tab import InvoicesTab
 from app.ui.fees.payments_tab import PaymentsTab
+from app.ui.fees.reports_tab import ReportsTab
 from app.ui.settings_tabs import SettingsTabs
 from app.ui.students.students_page import StudentsPage
 from app.ui.teachers.teachers_page import TeachersPage
@@ -37,6 +38,7 @@ class MainWindow(QMainWindow):
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
         pages["Fee Management"].addTab(ChargesTab(engine), "Charges & Fines")
+        pages["Fee Management"].addTab(ReportsTab(engine), "Reports")
 
         self.stack = QStackedWidget()
         self.sidebar = QListWidget()
