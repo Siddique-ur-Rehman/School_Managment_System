@@ -1,10 +1,10 @@
-from datetime import date
+from datetime import date, datetime, time
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
-from datetime import date, datetime
+
 
 
 class AcademicSession(Base):
@@ -219,6 +219,7 @@ class Exam(Base):
     session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
     name: Mapped[str] = mapped_column(String(60))
     exam_type: Mapped[str] = mapped_column(String(20))
+    instructions: Mapped[str | None] = mapped_column(String(600))
 
 
 class ExamSubject(Base):
@@ -233,6 +234,9 @@ class ExamSubject(Base):
     class_subject_id: Mapped[int] = mapped_column(ForeignKey("class_subjects.id"))
     total: Mapped[int]
     passing: Mapped[int]
+    exam_date: Mapped[date | None]
+    start_time: Mapped[time | None]
+    end_time: Mapped[time | None]
 
 
 class Mark(Base):

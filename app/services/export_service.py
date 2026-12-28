@@ -38,7 +38,7 @@ def to_excel(paths: AppPaths, school: dict, title: str, headers, rows) -> Path:
     return target
 
 
-def to_pdf(paths: AppPaths, school: dict, title: str, headers, rows) -> Path:
+def to_pdf(paths: AppPaths, school: dict, title: str, headers, rows,merge_from: int | None = None) -> Path:
     target = _target(paths, title, "pdf")
     data = [list(headers)] + [[rupees(v) if isinstance(v, Money) else str(v) for v in row]
                               for row in rows]
@@ -48,6 +48,9 @@ def to_pdf(paths: AppPaths, school: dict, title: str, headers, rows) -> Path:
                                ("FONTSIZE", (0, 0), (-1, -1), 7 if len(headers) > 8 else 9),
                                ("LEFTPADDING", (0, 0), (-1, -1), 2),
                                ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+    if merge_from:  # full-width lines, such as instructions
+        table.setStyle(TableStyle([("SPAN", (0, r), (-1, r))
+                                   for r in range(merge_from, len(data))]))
     width, height = size = landscape(A4) if len(headers) > 8 else A4
     SimpleDocTemplate(str(target), pagesize=size, topMargin=120,
                       leftMargin=20, rightMargin=20).build(
