@@ -264,3 +264,15 @@ class ResultRemark(Base):
     exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"), primary_key=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"), primary_key=True)
     remark: Mapped[str] = mapped_column(String(250))
+
+class MonthlyRecord(Base):
+    __tablename__ = "monthly_student_records"
+    __table_args__ = (UniqueConstraint("enrollment_id", "month"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
+    month: Mapped[str] = mapped_column(String(7))  # YYYY-MM
+    exam_id: Mapped[int | None] = mapped_column(ForeignKey("exams.id"))
+    homework: Mapped[str] = mapped_column(String(20))
+    participation: Mapped[str] = mapped_column(String(20))
+    behaviour: Mapped[str] = mapped_column(String(20))
+    comment: Mapped[str] = mapped_column(String(400))
