@@ -13,10 +13,10 @@ class AttendancePage(QWidget):
         super().__init__()
         self.engine, self.rows = engine, []
         layout = QVBoxLayout(self)
-        title = QLabel("Student Attendance")
-        title.setObjectName("title")
-        layout.addWidget(title)
-        form = QFormLayout()
+        self.title = QLabel("Student Attendance")
+        self.title.setObjectName("title")
+        layout.addWidget(self.title)
+        self.form = form = QFormLayout()
         self.session_box, self.section_box, self.day = QComboBox(), QComboBox(), QDateEdit()
         self.day.setCalendarPopup(True)
         self.day.setDisplayFormat("dd-MM-yyyy")
@@ -45,12 +45,17 @@ class AttendancePage(QWidget):
         fill_box(self.section_box, class_service.sections(self.engine))
         self.show_sheet()
 
+    def load_rows(self, day):
+        return attendance_service.day_sheet(
+            self.engine, self.session_box.currentData(), self.section_box.currentData(), day)
+
+    def save_marks(self, day, marks):
+        attendance_service.save_day(self.engine, day, marks)
+
     def show_sheet(self):
-        self.rows = attendance_service.day_sheet(
-            self.engine, self.session_box.currentData(), self.section_box.currentData(),
-            self.day.date().toPython())
+        self.rows = self.load_rows(self.day.date().toPython())
         saved = any(status for _, _, status in self.rows)
-        self.state.setText(f"{len(self.rows)} students. "
+        self.state.setText(f"{len(self.rows)} records. "
                            + ("Already saved: changes will be recorded." if saved
                               else "Not saved yet."))
         self.table.setRowCount(len(self.rows))
@@ -65,7 +70,7 @@ class AttendancePage(QWidget):
         marks = {row[0]: self.table.cellWidget(r, 1).currentText()
                  for r, row in enumerate(self.rows)}
         try:
-            attendance_service.save_day(self.engine, self.day.date().toPython(), marks)
+            self.save_marks(self.day.date().toPython(), marks)
         except ValueError as error:
             QMessageBox.warning(self, "Please check", str(error))
             return
