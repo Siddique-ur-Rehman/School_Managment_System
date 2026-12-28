@@ -243,3 +243,13 @@ class Mark(Base):
     exam_subject_id: Mapped[int] = mapped_column(ForeignKey("exam_subjects.id"))
     enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"))
     obtained: Mapped[int | None]  # empty = absent
+
+class GradeRule(Base):
+    """Each exam keeps its own rules, so old results never change."""
+    __tablename__ = "exam_grade_rules"
+    __table_args__ = (UniqueConstraint("exam_id", "grade"),
+                      CheckConstraint("min_percent BETWEEN 0 AND 100", name="percent"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exams.id"))
+    grade: Mapped[str] = mapped_column(String(5))
+    min_percent: Mapped[int]
