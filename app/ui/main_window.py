@@ -6,6 +6,7 @@ from app.ui.attendance.attendance_page import AttendancePage
 from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 from app.ui.fees.charges_tab import ChargesTab
+from app.ui.attendance.attendance_tabs import AttendanceTabs
 
 from app.ui.fees.fees_page import FeesPage
 from app.ui.fees.invoices_tab import InvoicesTab
@@ -36,7 +37,8 @@ class MainWindow(QMainWindow):
                  "Classes & Sections": AcademicsPage(engine),
                  "Teacher Management": TeachersPage(engine),
                  "Fee Management": FeesPage(engine),
-                 "Attendance": AttendancePage(engine)}
+                 "Attendance": AttendancePage(engine),
+                 "Attendance": AttendanceTabs(engine)}
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
         pages["Fee Management"].addTab(ChargesTab(engine), "Charges & Fines")

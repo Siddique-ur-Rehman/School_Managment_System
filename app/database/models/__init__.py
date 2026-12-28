@@ -199,3 +199,15 @@ class AuditLog(Base):
     at: Mapped[datetime] = mapped_column(default=datetime.now)
     action: Mapped[str] = mapped_column(String(50))
     details: Mapped[str] = mapped_column(String(250))
+
+
+class TeacherAttendance(Base):
+    __tablename__ = "teacher_attendance"
+    __table_args__ = (
+        UniqueConstraint("teacher_id", "day"),
+        CheckConstraint("status IN ('Present','Absent','Leave','Late')", name="status"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
+    day: Mapped[date] = mapped_column(index=True)
+    status: Mapped[str] = mapped_column(String(10))

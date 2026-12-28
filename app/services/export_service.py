@@ -5,7 +5,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
 from app.core.paths import AppPaths
@@ -45,8 +45,11 @@ def to_pdf(paths: AppPaths, school: dict, title: str, headers, rows) -> Path:
     table = Table(data, repeatRows=1)
     table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
                                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                               ("FONTSIZE", (0, 0), (-1, -1), 9)]))
-    width, height = A4
-    SimpleDocTemplate(str(target), pagesize=A4, topMargin=120).build(
+                               ("FONTSIZE", (0, 0), (-1, -1), 7 if len(headers) > 8 else 9),
+                               ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                               ("RIGHTPADDING", (0, 0), (-1, -1), 2)]))
+    width, height = size = landscape(A4) if len(headers) > 8 else A4
+    SimpleDocTemplate(str(target), pagesize=size, topMargin=120,
+                      leftMargin=20, rightMargin=20).build(
         [table], onFirstPage=lambda pdf, _: draw_header(pdf, paths, school, title, width, height))
     return target
