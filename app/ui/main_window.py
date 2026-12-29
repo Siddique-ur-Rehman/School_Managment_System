@@ -11,6 +11,7 @@ from app.ui.monthly_records.monthly_page import MonthlyPage
 from app.ui.datesheets.datesheet_page import DateSheetPage
 from app.ui.fees.charges_tab import ChargesTab
 from app.ui.attendance.attendance_tabs import AttendanceTabs
+from app.ui.timetable.timetable_page import TimetablePage
 
 from app.ui.fees.fees_page import FeesPage
 from app.ui.fees.invoices_tab import InvoicesTab
@@ -22,7 +23,7 @@ from app.ui.students.students_page import StudentsPage
 from app.ui.teachers.teachers_page import TeachersPage
 
 MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
-           "Fee Management", "Attendance", "Examination Management", "Date Sheets",
+           "Fee Management", "Attendance", "Examination Management", "Date Sheets","Timetable",
            "DMC / Result Cards", "Monthly Student Records", "Reports & Printing",
            "Settings & Backup"]
 
@@ -47,7 +48,8 @@ class MainWindow(QMainWindow):
                  "Examination Management": ExamsPage(engine),
                  "Date Sheets": DateSheetPage(engine),
                  "DMC / Result Cards": DmcPage(engine),
-                 "Monthly Student Records": MonthlyPage(engine)}
+                 "Monthly Student Records": MonthlyPage(engine),
+                 "Timetable": TimetablePage(engine)}
         
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
