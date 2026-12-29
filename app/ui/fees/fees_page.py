@@ -97,7 +97,7 @@ class ConcessionTab(QWidget):
         form = QFormLayout()
         self.student_box, self.amount, self.reason = QComboBox(), QLineEdit(), QLineEdit()
         form.addRow("Student", self.student_box)
-        form.addRow("Monthly discount (Rs, 0 removes)", self.amount)
+        form.addRow("Admission Fee discount (Rs, 0 removes)", self.amount)
         form.addRow("Reason", self.reason)
         button = QPushButton("Save concession")
         button.clicked.connect(self.save)

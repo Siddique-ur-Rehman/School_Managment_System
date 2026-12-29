@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
 from app.database.connection import session_scope
-from app.database.models import (Enrollment, FeeConcession, FeeInvoice, FeeInvoiceItem,
+from app.database.models import (Enrollment, FeeInvoice, FeeInvoiceItem,
                                  FeeStructure, Section, Student)
 
 
@@ -29,11 +29,7 @@ def generate_monthly(engine, session_id, month: str, due_date) -> tuple[int, int
                 continue
             items = [(f.name, f.amount_paisa) for f in fees]
             total = sum(amount for _, amount in items)
-            concession = session.get(FeeConcession, student.id)
-            if concession and concession.amount_paisa:
-                discount = min(concession.amount_paisa, total)
-                items.append(("Concession", -discount))
-                total -= discount
+            
             invoice = FeeInvoice(enrollment_id=enrollment.id, period=month,
                                  due_date=due_date, total_paisa=total)
             session.add(invoice)

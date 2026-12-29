@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import select
 
 from app.database.connection import session_scope
-from app.database.models import (Enrollment, FeeInvoice, FeeInvoiceItem, FeeStructure,
+from app.database.models import (Enrollment, FeeInvoice,FeeConcession, FeeInvoiceItem, FeeStructure,
                                  Section, Student)
 from app.services.payment_service import pending
 from app.utils.money import to_paisa
@@ -31,12 +31,18 @@ def charge(engine, enrollment_id: int, fee_id: int, due_date) -> None:
         if session.scalar(select(FeeInvoice).where(
                 FeeInvoice.enrollment_id == enrollment_id, FeeInvoice.period == fee.name)):
             raise ValueError("This student is already charged this fee.")
-        invoice = FeeInvoice(enrollment_id=enrollment_id, period=fee.name,
-                             due_date=due_date, total_paisa=fee.amount_paisa)
+        items = [(fee.name, fee.amount_paisa)]
+        if fee.fee_type == "admission":  # concession is for the admission fee only
+            student_id = session.get(Enrollment, enrollment_id).student_id
+            concession = session.get(FeeConcession, student_id)
+            if concession and concession.amount_paisa:
+                items.append(("Concession", -min(concession.amount_paisa, fee.amount_paisa)))
+        invoice = FeeInvoice(enrollment_id=enrollment_id, period=fee.name, due_date=due_date,
+                             total_paisa=sum(amount for _, amount in items))
         session.add(invoice)
         session.flush()
-        session.add(FeeInvoiceItem(invoice_id=invoice.id, description=fee.name,
-                                   amount_paisa=fee.amount_paisa))
+        session.add_all(FeeInvoiceItem(invoice_id=invoice.id, description=d, amount_paisa=a)
+                        for d, a in items)
 
 
 def apply_late_fine(engine, session_id, amount: str, today: date | None = None) -> int:

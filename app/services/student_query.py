@@ -16,7 +16,7 @@ def _query():
 
 def _to_dict(student, guardian, relation) -> dict:
     data = {c.name: getattr(student, c.name) for c in Student.__table__.columns}
-    data.update(guardian_name=guardian.name, phone=guardian.phone, relation=relation)
+    data.update(guardian_name=guardian.name, phone=guardian.phone, cnic=guardian.cnic,relation=relation)
     return data
 
 

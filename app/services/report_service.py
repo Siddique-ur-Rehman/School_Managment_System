@@ -8,7 +8,7 @@ from app.core.paths import AppPaths
 
 ROWS = (("Admission No", "admission_no"), ("Student name", "name"), ("Gender", "gender"),
         ("Date of birth", "date_of_birth"), ("Father/Guardian", "guardian_name"),
-        ("Relation", "relation"), ("Phone", "phone"), ("Address", "address"),
+        ("Relation", "relation"),("Guardian CNIC", "cnic"), ("Phone", "phone"), ("Address", "address"),
         ("Previous school", "previous_school"), ("Admission date", "admission_date"))
 
 
@@ -22,7 +22,7 @@ def admission_form(paths: AppPaths, student: dict, school: dict | None = None) -
         pdf.drawImage(str(photo), width - 150, height - 240, 100, 120, preserveAspectRatio=True)
     y = height - 260
     for label, key in ROWS:
-        value = student[key]
+        value = student.get(key)
         if hasattr(value, "strftime"):
             value = value.strftime("%d-%m-%Y")
         pdf.setFont("Helvetica-Bold", 11)

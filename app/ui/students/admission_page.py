@@ -28,6 +28,8 @@ class AdmissionPage(QWidget):
         self.gender, self.relation = QComboBox(), QComboBox()
         self.gender.addItems(["Male", "Female"])
         self.relation.addItems(["Father", "Mother", "Guardian"])
+        self.cnic = QLineEdit()
+        self.cnic.setPlaceholderText("17301-1234567-1")
         self.date_of_birth, self.admission_date = QDateEdit(), QDateEdit()
         for box in (self.date_of_birth, self.admission_date):
             box.setCalendarPopup(True)
@@ -36,6 +38,7 @@ class AdmissionPage(QWidget):
                              ("Date of birth *", self.date_of_birth),
                              ("Father/Guardian *", self.guardian_name),
                              ("Relation", self.relation), ("Phone", self.phone),
+                             ("Guardian CNIC", self.cnic),
                              ("Address", self.address),
                              ("Previous school", self.previous_school),
                              ("Admission date *", self.admission_date)):
@@ -89,7 +92,7 @@ class AdmissionPage(QWidget):
         self.preview.setText("No photo")
 
     def clear(self):
-        for box in (self.name, self.guardian_name, self.phone, self.address, self.previous_school):
+        for box in (self.name, self.guardian_name, self.phone, self.address, self.previous_school,self.cnic):
             box.clear()
         self.date_of_birth.setDate(QDate.currentDate().addYears(-6))
         self.admission_date.setDate(QDate.currentDate())
@@ -97,7 +100,7 @@ class AdmissionPage(QWidget):
 
     def save(self):
         data = {name: getattr(self, name).text() for name in
-                ("name", "guardian_name", "phone", "address", "previous_school")}
+                ("name", "guardian_name","cnic", "phone", "address", "previous_school")}
         data.update(gender=self.gender.currentText(), relation=self.relation.currentText(),
                     date_of_birth=self.date_of_birth.date().toPython(),
                     admission_date=self.admission_date.date().toPython())

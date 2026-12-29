@@ -27,6 +27,7 @@ def update_student(engine, paths: AppPaths, student_id: int, data: dict,
             link.relation = data["relation"]
             guardian = session.get(Guardian, link.guardian_id)
             guardian.name, guardian.phone = data["guardian_name"], data["phone"] or None
+            guardian.cnic = data.get("cnic") or None
             if picture:
                 student.photo_path = f"uploads/students/{student.admission_no}.jpg"
                 target = paths.root / student.photo_path

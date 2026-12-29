@@ -64,3 +64,10 @@ def test_edit_keeps_old_photo_and_makes_pdf(setup, tmp_path):
     assert student["name"] == "Ali Raza"
     assert len(list((paths.root / "uploads/students").glob("*.jpg"))) == 2
     assert admission_form(paths, student).read_bytes().startswith(b"%PDF")
+
+def test_cnic_is_formatted_and_checked(setup):
+    engine, paths = setup
+    with pytest.raises(ValueError):
+        admit_student(engine, paths, {**DATA, "cnic": "123"})
+    admit_student(engine, paths, {**DATA, "cnic": "1730112345671"})
+    assert search_students(engine)[0]["cnic"] == "17301-1234567-1"
