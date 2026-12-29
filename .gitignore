@@ -11,3 +11,4 @@ dist/
 *.zip
 uploads/
 backups/
+installer/Output/
