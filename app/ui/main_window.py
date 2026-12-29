@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
                                QVBoxLayout, QWidget)
 from app.ui.attendance.attendance_page import AttendancePage
 from app.ui.classes.academics_page import AcademicsPage
-from app.ui.dashboard_page import DashboardPage
+from app.ui.dashboard_tabs import DashboardTabs
 from app.ui.examinations.exams_page import ExamsPage
 from app.ui.examinations.results_tab import ResultsTab
 from app.ui.reports.reports_page import ReportsPage
@@ -38,7 +38,7 @@ class MainWindow(QMainWindow):
 
         
         # Add a module here when it is built; the others stay greyed out.
-        pages = {"Dashboard": DashboardPage(engine),
+        pages = {"Dashboard": DashboardTabs(engine),
                  "Student Management": StudentsPage(engine),
                  "Settings & Backup": SettingsTabs(engine),
                  "Classes & Sections": AcademicsPage(engine),

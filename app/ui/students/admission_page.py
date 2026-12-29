@@ -6,7 +6,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QComboBox, QDateEdit, QFileDialog, QFormLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout,
                                QWidget)
-
+from app.ui.students.camera_dialog import CameraDialog
 from app.core.paths import get_paths
 from app.services import student_service,class_service
 from app.services.image_service import prepare_photo
@@ -59,7 +59,9 @@ class AdmissionPage(QWidget):
         choose, remove = QPushButton("Choose photo"), QPushButton("Remove photo")
         choose.clicked.connect(self.choose_photo)
         remove.clicked.connect(self.remove_photo)
-        for widget in (self.preview, choose, remove):
+        camera = QPushButton("Take photo (webcam)")
+        camera.clicked.connect(self.take_photo)
+        for widget in (self.preview, choose, camera, remove):
             side.addWidget(widget)
         side.addStretch()
         layout.addLayout(side, 1)
@@ -74,16 +76,27 @@ class AdmissionPage(QWidget):
                 box.addItem(text, item_id)
     def choose_photo(self):
         path, _ = QFileDialog.getOpenFileName(self, "Student photo", "", "Images (*.jpg *.jpeg *.png)")
-        if not path:
-            return
+        if path:
+            self.use_photo(Path(path))
+
+    def take_photo(self):
         try:
-            data = prepare_photo(Path(path))
+            dialog = CameraDialog(self)
+        except ValueError as error:
+            QMessageBox.warning(self, "Camera", str(error))
+            return
+        if dialog.exec():
+            self.use_photo(dialog.path)
+
+    def use_photo(self, path):
+        try:
+            data = prepare_photo(path)
         except (ValueError, OSError) as error:
             QMessageBox.warning(self, "Photo", str(error))
             return
         pixmap = QPixmap()
         pixmap.loadFromData(data)
-        self.photo = Path(path)
+        self.photo = path
         self.preview.setPixmap(pixmap.scaled(self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio,
                                              Qt.TransformationMode.SmoothTransformation))
 
