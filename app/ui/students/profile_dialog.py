@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
 from app.services import report_service, student_query,promotion_service,school_service
 from app.ui.students.edit_dialog import EditDialog
+from app.ui.students.history_dialog import HistoryDialog
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton)
 
@@ -52,11 +53,14 @@ class ProfileDialog(QDialog):
         save = QPushButton("Save status")
         save.clicked.connect(self.save_status)
         form.addRow(save)
-        for text, action in (("Edit details", self.edit), ("Admission form (PDF)", self.print_form)):
+        for text, action in (("Edit details", self.edit), ("Admission form (PDF)", self.print_form),("Fee and attendance history", self.show_history)):
             button = QPushButton(text)
             button.clicked.connect(action)
             form.addRow(button)
         layout.addLayout(form)
+
+    def show_history(self):
+        HistoryDialog(self.engine, self.student["id"], self).exec()
 
     def edit(self):
         if EditDialog(self.engine, self.student, self).exec():
