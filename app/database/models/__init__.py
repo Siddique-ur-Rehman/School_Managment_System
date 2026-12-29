@@ -276,3 +276,18 @@ class MonthlyRecord(Base):
     participation: Mapped[str] = mapped_column(String(20))
     behaviour: Mapped[str] = mapped_column(String(20))
     comment: Mapped[str] = mapped_column(String(400))
+
+class TimetableEntry(Base):
+    __tablename__ = "timetable_entries"
+    __table_args__ = (
+        UniqueConstraint("session_id", "section_id", "weekday", "start_time"),
+        CheckConstraint("weekday BETWEEN 0 AND 5", name="weekday"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("academic_sessions.id"))
+    section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"))
+    weekday: Mapped[int]  # 0 = Monday
+    start_time: Mapped[time]
+    end_time: Mapped[time]
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"))
+    teacher_id: Mapped[int | None] = mapped_column(ForeignKey("teachers.id"))
