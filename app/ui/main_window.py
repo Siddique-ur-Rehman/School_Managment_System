@@ -21,7 +21,7 @@ from app.ui.fees.reports_tab import ReportsTab
 from app.ui.results.dmc_page import DmcPage
 from app.ui.settings_tabs import SettingsTabs
 from app.ui.students.students_page import StudentsPage
-from app.ui.teachers.teachers_page import TeachersPage
+from app.ui.teachers.teacher_tabs import TeacherTabs
 
 MODULES = ["Dashboard", "Student Management", "Classes & Sections", "Teacher Management",
            "Fee Management", "Attendance", "Examination Management", "Date Sheets","Timetable",
@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
                  "Student Management": StudentsPage(engine),
                  "Settings & Backup": SettingsTabs(engine),
                  "Classes & Sections": AcademicsPage(engine),
-                 "Teacher Management": TeachersPage(engine),
+                 "Teacher Management": TeacherTabs(engine),
                  "Fee Management": FeesPage(engine),
                  "Attendance": AttendancePage(engine),
                  "Attendance": AttendanceTabs(engine),
