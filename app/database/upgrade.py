@@ -40,3 +40,10 @@ def upgrade_database(paths: AppPaths) -> None:
         logging.info("Database upgraded from %s", current)
     finally:
         engine.dispose()
+
+
+def known_revisions() -> set:
+    """Database versions this application understands."""
+    config = Config()
+    config.set_main_option("script_location", str(PROJECT / "app/database/migrations"))
+    return {None} | {s.revision for s in ScriptDirectory.from_config(config).walk_revisions()}
