@@ -52,13 +52,14 @@ def test_charge_fine_and_cancel(tmp_path, monkeypatch):
     class_service.add_section(engine, 1, "A")
     class_service.assign_by_number(engine, "STU-0001", 1, 1)
     fee_setup_service.save_fee(engine, 1, 1, "admission", "Admission Fee", "1000")
+    fee_setup_service.set_concession(engine, 1, "200", "Sibling")
     (enrollment, fee), _ = charge_service.one_off_fees(engine, 1)[0]
     charge_service.charge(engine, enrollment, fee, date(2026, 4, 10))
     with pytest.raises(ValueError):
         charge_service.charge(engine, enrollment, fee, date(2026, 4, 10))
     assert charge_service.apply_late_fine(engine, 1, "50", date(2026, 5, 1)) == 1
     assert charge_service.apply_late_fine(engine, 1, "50", date(2026, 5, 1)) == 0
-    payment = service.pay(engine, 1, "1050", "a")
+    payment = service.pay(engine, 1, "850", "a")
     service.cancel_payment(engine, payment, "Wrong student")
-    assert service.pending(engine, 1)[0][4] == 105000
+    assert service.pending(engine, 1)[0][4] == 85000
     engine.dispose()

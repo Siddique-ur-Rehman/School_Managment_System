@@ -49,6 +49,7 @@ class Guardian(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
     phone: Mapped[str | None] = mapped_column(String(20))
+    cnic: Mapped[str | None] = mapped_column(String(15))
 
 
 class StudentGuardian(Base):

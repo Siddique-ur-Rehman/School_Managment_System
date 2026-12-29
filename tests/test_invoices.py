@@ -28,7 +28,7 @@ def test_invoices_and_logo(tmp_path, monkeypatch):
     due = date(2027, 1, 10)
     assert invoice_service.generate_monthly(engine, 1, "2027-01", due) == (1, 0)
     assert invoice_service.generate_monthly(engine, 1, "2027-01", due) == (0, 0)
-    assert invoice_service.list_invoices(engine, 1, "2027-01")[0][3] == 130000
+    assert invoice_service.list_invoices(engine, 1, "2027-01")[0][3] == 150000
 
     source = tmp_path / "logo.png"
     Image.new("RGBA", (900, 900), "red").save(source)

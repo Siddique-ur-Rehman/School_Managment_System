@@ -14,6 +14,11 @@ def _validate(data: dict) -> None:
         raise ValueError("Enter the father's or guardian's name.")
     if data["phone"] and not re.fullmatch(r"\+?[\d\- ]{7,15}", data["phone"]):
         raise ValueError("Enter a valid phone number.")
+    cnic = data.get("cnic", "").replace("-", "").replace(" ", "")
+    if cnic:
+        if not re.fullmatch(r"[0-9]{13}", cnic):
+            raise ValueError("CNIC must have 13 digits, like 17301-1234567-1.")
+        data["cnic"] = f"{cnic[:5]}-{cnic[5:12]}-{cnic[12]}"
     if data["admission_date"] > date.today():
         raise ValueError("Admission date cannot be in the future.")
     if data["date_of_birth"] >= data["admission_date"]:
@@ -33,7 +38,7 @@ def admit_student(engine, paths: AppPaths, data: dict, photo=None) -> str:
                 date_of_birth=data["date_of_birth"], admission_date=data["admission_date"],
                 address=data["address"] or None,
                 previous_school=data["previous_school"] or None)
-            guardian = Guardian(name=data["guardian_name"], phone=data["phone"] or None)
+            guardian = Guardian(name=data["guardian_name"], cnic=data.get("cnic") or None,phone=data["phone"] or None)
             session.add_all([student, guardian])
             session.flush()  # gives both rows their ids
             number = student.admission_no = f"STU-{student.id:04d}"

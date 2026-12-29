@@ -19,7 +19,7 @@ class EditForm(AdmissionPage):
         for box in (self.session_box, self.section_box):
             form.setRowVisible(box, False)
         self.findChild(QLabel, "title").setText(f"Edit {student['admission_no']}")
-        for key in ("name", "guardian_name", "phone", "address", "previous_school"):
+        for key in ("name", "guardian_name","cnic", "phone", "address", "previous_school"):
             getattr(self, key).setText(student[key] or "")
         self.gender.setCurrentText(student["gender"])
         self.relation.setCurrentText(student["relation"])
@@ -39,7 +39,7 @@ class EditForm(AdmissionPage):
 
     def save(self):
         data = {key: getattr(self, key).text() for key in
-                ("name", "guardian_name", "phone", "address", "previous_school")}
+                ("name", "guardian_name","cnic", "phone", "address", "previous_school")}
         data.update(gender=self.gender.currentText(), relation=self.relation.currentText(),
                     date_of_birth=self.date_of_birth.date().toPython(),
                     admission_date=self.admission_date.date().toPython())
