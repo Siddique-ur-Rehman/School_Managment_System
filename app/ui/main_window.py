@@ -7,6 +7,7 @@ from app.ui.classes.academics_page import AcademicsPage
 from app.ui.dashboard_page import DashboardPage
 from app.ui.examinations.exams_page import ExamsPage
 from app.ui.examinations.results_tab import ResultsTab
+from app.ui.reports.reports_page import ReportsPage
 from app.ui.monthly_records.monthly_page import MonthlyPage
 from app.ui.datesheets.datesheet_page import DateSheetPage
 from app.ui.fees.charges_tab import ChargesTab
@@ -49,7 +50,8 @@ class MainWindow(QMainWindow):
                  "Date Sheets": DateSheetPage(engine),
                  "DMC / Result Cards": DmcPage(engine),
                  "Monthly Student Records": MonthlyPage(engine),
-                 "Timetable": TimetablePage(engine)}
+                 "Timetable": TimetablePage(engine),
+                 "Reports & Printing": ReportsPage(engine)}
         
         pages["Fee Management"].addTab(InvoicesTab(engine), "Invoices")
         pages["Fee Management"].addTab(PaymentsTab(engine), "Payments")
