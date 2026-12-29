@@ -291,3 +291,19 @@ class TimetableEntry(Base):
     end_time: Mapped[time]
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"))
     teacher_id: Mapped[int | None] = mapped_column(ForeignKey("teachers.id"))
+
+
+class SalaryPayment(Base):
+    __tablename__ = "salary_payments"
+    __table_args__ = (
+        CheckConstraint("amount_paisa > 0", name="amount"),
+        # one valid payment per teacher per month; cancelled ones stay on record
+        Index("uq_salary_month", "teacher_id", "month", unique=True,
+              sqlite_where=text("void_reason IS NULL")),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id"))
+    month: Mapped[str] = mapped_column(String(7))  # YYYY-MM
+    amount_paisa: Mapped[int]
+    paid_on: Mapped[date]
+    void_reason: Mapped[str | None] = mapped_column(String(150))
